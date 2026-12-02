@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade 11 CIT Final Project · Online Store Database (SQL)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+  :root { --ink: #1B1F3B; --p: #5B5BF0; --g: #12B886; --o: #FFB020; --r: #FF5D73; --soft: #4a5078; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #F2F4FF; color: var(--ink); font: 700 17px/1.45 Nunito, system-ui, sans-serif; }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 16px 18px 50px; }
+  h1 { font: 800 clamp(28px, 3.4vw, 46px)/1.05 'Baloo 2'; margin: 4px 0; }
+  .pill { display: inline-block; background: #fff; border-radius: 999px; padding: 5px 14px; font: 900 13px Nunito; letter-spacing: .08em; color: var(--p); box-shadow: 0 3px 0 #e1e7f6; }
+  .card { background: #fff; border-radius: 20px; box-shadow: 0 6px 0 #e1e7f6; padding: 16px 18px; margin-bottom: 14px; }
+  .head { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+  .idbox { display: grid; grid-template-columns: auto auto; gap: 4px 14px; font: 800 16px Nunito; }
+  .idbox span { color: #7a80a6; } .mark { font: 800 44px/1 'Baloo 2'; color: var(--p); text-align: center; } .mark small { font: 900 13px Nunito; color: #7a80a6; display: block; letter-spacing: .1em; }
+  .btn { border: 0; border-radius: 12px; padding: 10px 16px; font: 800 16px Nunito; cursor: pointer; color: #fff; background: var(--p); box-shadow: 0 4px 0 #3b3bc0; white-space: nowrap; }
+  .btn:active { transform: translateY(2px); box-shadow: none; } .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.g { background: var(--g); box-shadow: 0 4px 0 #0b8a63; } .btn.o { background: var(--o); color: var(--ink); box-shadow: 0 4px 0 #b87a00; } .btn.w { background: #fff; color: var(--ink); box-shadow: 0 4px 0 #dfe3f2; } .btn.r { background: var(--r); box-shadow: 0 4px 0 #c43a4e; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .st { font: 800 14px Nunito; padding: 6px 12px; border-radius: 12px; background: #f4f6ff; color: var(--soft); }
+  .st.ok { background: #dcfbee; color: #0b6a4a; } .st.bad { background: #ffe3e3; color: #a31f1f; } .st.warn { background: #fff2d6; color: #8a5b00; }
+  /* UML */
+  .uml { display: flex; gap: 0; align-items: flex-start; justify-content: center; flex-wrap: wrap; padding: 8px 0; }
+  .ent { border: 3px solid; border-radius: 12px; min-width: 230px; background: #fff; font: 700 15px 'JetBrains Mono', monospace; overflow: hidden; }
+  .ent .t { padding: 6px 10px; font: 900 16px Nunito; color: #fff; }
+  .ent div.f { display: flex; justify-content: space-between; gap: 14px; padding: 5px 10px; border-top: 1px solid #eef0fb; }
+  .ent i { font-style: normal; font-size: 12px; opacity: .75; }
+  .link { align-self: center; font: 800 14px Nunito; color: var(--soft); text-align: center; padding: 0 8px; min-width: 110px; }
+  .link b { display: block; font: 800 22px 'Baloo 2'; color: var(--ink); letter-spacing: -.02em; }
+  /* layout */
+  .grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .ql { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 10px; }
+  .qi { display: flex; align-items: center; gap: 10px; border: 0; background: #fff; border-radius: 14px; padding: 9px 12px; font: 800 15px/1.25 Nunito; color: var(--soft); cursor: pointer; text-align: left; box-shadow: 0 3px 0 #e1e7f6; }
+  .qi .n { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #eef0fb; font: 800 16px 'Baloo 2'; }
+  .qi .m { margin-left: auto; font: 900 13px Nunito; white-space: nowrap; }
+  .qi.on { outline: 3px solid var(--p); color: var(--ink); } .qi.full .n { background: var(--g); color: #fff; } .qi.part .n { background: var(--o); color: #fff; } .qi.zero .n { background: var(--r); color: #fff; }
+  .steph { font: 900 12px Nunito; letter-spacing: .12em; text-transform: uppercase; color: var(--p); margin: 8px 0 0 4px; }
+  .qh { font: 800 26px/1.15 'Baloo 2'; margin: 0 0 4px; } .task { font: 700 17px/1.5 Nunito; color: var(--soft); margin: 0 0 10px; }
+  code { font: 700 .92em 'JetBrains Mono', monospace; background: #eef0fb; padding: 1px 6px; border-radius: 6px; color: var(--ink); }
+  .ed { display: flex; background: #151936; border-radius: 16px; overflow: hidden; min-height: 210px; }
+  .gut { padding: 12px 8px 12px 12px; color: #59609a; font: 500 16px/1.6 'JetBrains Mono', monospace; text-align: right; user-select: none; white-space: pre; overflow: hidden; }
+  textarea { flex: 1; border: 0; outline: 0; resize: vertical; min-height: 210px; background: transparent; color: #e9ecff; font: 500 16px/1.6 'JetBrains Mono', monospace; padding: 12px; white-space: pre; overflow: auto; tab-size: 2; caret-color: #ffd36b; }
+  textarea:disabled { color: #b8bce0; }
+  .out { margin-top: 12px; }
+  .msg { border-radius: 14px; padding: 10px 14px; font: 800 16px/1.4 Nunito; background: #f4f6ff; margin-top: 10px; }
+  .msg.good { background: #dcfbee; color: #0b6a4a; } .msg.bad { background: #ffe3e3; color: #a31f1f; } .msg.info { background: #fff2d6; color: #8a5b00; }
+  table.res { border-collapse: separate; border-spacing: 0; font: 600 15px 'JetBrains Mono', monospace; margin-top: 8px; border-radius: 12px; overflow: hidden; box-shadow: 0 3px 0 #e1e7f6; }
+  table.res th { background: #1B1F3B; color: #fff; padding: 7px 12px; text-align: left; font: 800 14px Nunito; }
+  table.res td { padding: 6px 12px; border-top: 1px solid #eef0fb; background: #fff; }
+  table.res tr:nth-child(even) td { background: #f8f9ff; }
+  .crit { list-style: none; padding: 0; margin: 8px 0 0; } .crit li { padding: 5px 10px; border-radius: 10px; margin: 4px 0; font: 700 16px Nunito; background: #f4f6ff; display: flex; gap: 10px; }
+  .crit li.y { background: #dcfbee; } .crit li.n { background: #ffe3e3; } .crit li b { margin-left: auto; white-space: nowrap; }
+  .type { display: inline-block; border-radius: 999px; padding: 4px 12px; font: 900 13px Nunito; letter-spacing: .05em; margin-left: 6px; }
+  .type.fill { background: #e7e9ff; color: #3b3bc0; } .type.write { background: #f1e6ff; color: #6d36b0; } .type.match { background: #ddf4ff; color: #0b6aa8; } .type.mcq { background: #fff2d6; color: #8a5b00; }
+  .mt { border-collapse: separate; border-spacing: 0 8px; width: 100%; } .mt td { padding: 8px 10px; background: #f8f9ff; font: 700 16px Nunito; } .mt td:first-child { border-radius: 12px 0 0 12px; width: 36%; } .mt td:last-child { border-radius: 0 12px 12px 0; }
+  .mt select { width: 100%; font: 700 15px Nunito; padding: 8px; border-radius: 10px; border: 3px solid #d5e2fb; }
+  .means { columns: 2; font: 700 15px/1.6 Nunito; color: var(--soft); background: #f4f6ff; border-radius: 14px; padding: 10px 14px; margin-top: 8px; }
+  .opt { display: flex; gap: 12px; align-items: center; border: 3px solid #e1e5f5; border-radius: 14px; padding: 10px 14px; margin: 8px 0; cursor: pointer; background: #fff; }
+  .opt.sel { border-color: var(--p); background: #eef0ff; } .opt b { font: 800 20px 'Baloo 2'; width: 28px; } .opt code { background: none; font-size: 16px; }
+  .opt.right { border-color: var(--g); background: #dcfbee; } .opt.wrong { border-color: var(--r); background: #ffe3e3; }
+  .tip { font: 700 14px Nunito; color: #7a80a6; }
+  .ov { position: fixed; inset: 0; background: rgba(27,31,59,.55); display: grid; place-items: center; z-index: 20; padding: 16px; }
+  .login { background: #fff; border-radius: 24px; padding: 26px 28px; width: min(560px, 100%); box-shadow: 0 10px 0 #c9cfe9; }
+  .login label { display: block; font: 900 14px Nunito; letter-spacing: .08em; text-transform: uppercase; color: var(--p); margin: 14px 0 4px; }
+  .login input { width: 100%; font: 800 20px Nunito; padding: 10px 14px; border-radius: 14px; border: 3px solid #d5e2fb; color: var(--ink); }
+  .login input.badin { border-color: var(--r); } .err { color: #a31f1f; font: 800 14px Nunito; min-height: 1.2em; margin-top: 4px; }
+  .locked { background: #5B5BF0; color: #fff; border-radius: 16px; padding: 12px 16px; font: 800 17px Nunito; margin-bottom: 12px; }
+  @media (max-width: 950px) { .grid { grid-template-columns: 1fr; } .ql { position: static; } .head { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="pill">MIS · American Section · ICT Department · Grade 11 · Term 1</span>
+  <div class="card head" style="margin-top:10px">
+    <div>
+      <h1>🛒 CIT Final Project · SQL Development of an Online Store Database</h1>
+      <div class="idbox" style="margin-top:8px"><span>Name</span><b id="who">–</b><span>Class</span><b id="sec">–</b></div>
+    </div>
+    <div style="text-align:center"><div class="mark"><span id="tot">0</span><small>MARK / 30</small></div>
+      <div class="row" style="margin-top:10px;justify-content:center"><span class="st" id="conn">Connecting…</span></div>
+      <div class="row" style="margin-top:8px;justify-content:center"><button class="btn g" id="submitBtn">📤 Submit my project</button><button class="btn w" id="dlBtn" title="Save a copy of your work on this computer">💾</button></div></div>
+  </div>
+  <div id="lockMsg"></div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><b style="font:800 22px 'Baloo 2'">The scenario</b><span class="tip">Database design (UML diagram)</span></div>
+    <p class="task" style="margin:6px 0 4px">You are hired as a <b>Database Developer</b> for <b>“SouqNow”</b>, a new online store. Using the diagram, write the SQL statements to create the three tables, insert data, query it, filter and order it, and delete a record. Each question runs in its own practice database. Press <b>▶ Run</b> as often as you like to test your SQL. Press <b>✔ Check answer</b> when you are ready to be marked: you have <b id="maxC">3</b> checks for each fill-in-the-blanks question (your <b>best</b> mark counts) and <b>only one</b> check for the matching and multiple-choice questions. Question types: <span class="type fill">✏️ Fill in the blanks</span><span class="type match">🔗 Matching</span><span class="type mcq">🔘 Multiple choice</span></p>
+    <div class="uml">
+      <div class="ent" style="border-color:#1C9BEF"><div class="t" style="background:#1C9BEF">📁 category</div><div class="f">category_id <i>INT PK</i></div><div class="f">name <i>VARCHAR(50)</i></div><div class="f">description <i>VARCHAR(50)</i></div></div>
+      <div class="link"><b>1 ─── ∗</b>one category has<br>many products</div>
+      <div class="ent" style="border-color:#9B5DE5"><div class="t" style="background:#9B5DE5">📦 product</div><div class="f">product_id <i>INT PK</i></div><div class="f">name <i>VARCHAR(50)</i></div><div class="f">price <i>REAL</i></div><div class="f">category_id <i>INT FK</i></div></div>
+      <div class="link"><b>1 ─── ∗</b>one product is in<br>many orders</div>
+      <div class="ent" style="border-color:#12B886"><div class="t" style="background:#12B886">🧾 orders</div><div class="f">order_id <i>INT PK</i></div><div class="f">customer_name <i>VARCHAR(50)</i></div><div class="f">quantity <i>INT</i></div><div class="f">product_id <i>INT FK</i></div></div>
+    </div>
+    <div class="tip" style="text-align:center">PK = primary key (unique id of each row) · FK = foreign key (links to the primary key of another table) · VARCHAR(50) = text of up to 50 characters · REAL = a number with decimals</div>
+  </div>
+  <div class="grid">
+    <div class="ql" id="ql"></div>
+    <div class="card" id="qpane" style="margin:0"></div>
+  </div>
+</div>
+
+<div class="ov" id="loginOv">
+  <div class="login">
+    <div class="pill">Grade 11 · CIT Final Project</div>
+    <h1 style="font-size:34px;margin-top:10px">🛒 Welcome! Who are you?</h1>
+    <p class="task">Type your <b>full name</b> and your <b>class section</b>. Your teacher sees your work and your mark under this name, so write it carefully.</p>
+    <label for="fn">Full name (first and last name, at least)</label><input id="fn" autocomplete="off" placeholder="e.g. Noura Ahmed Alqahtani"><div class="err" id="fnErr"></div>
+    <label for="fs">Section: two digits + a capital letter</label><input id="fs" autocomplete="off" maxlength="3" placeholder="e.g. 11A" style="width:150px"><div class="err" id="fsErr"></div>
+    <div class="row" style="margin-top:16px"><button class="btn g" id="goBtn" style="font-size:19px">Start my project ▶</button><span class="tip" id="loginSt"></span></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="sql-wasm.js" onerror="this.remove()"></script>
+<script src="grader.js"></script>
+<script>
+const G = Grader, Q = G.Q, $ = (s) => document.querySelector(s), esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const MAXC = window.MAX_CHECKS || 3, KEY = window.SESSION_KEY || 'g11t1-cit-final-store', LS = KEY + '-me';
+$('#maxC').textContent = MAXC;
+let REC = null, ID = null, cur = 0, root = null, online = false, saveT = null, sqlReady = false;
+
+// ---------- Firebase (shared database for all teachers) ----------
+try {
+  const cfg = window.FIREBASE_CONFIG;
+  if (!window.firebase || !cfg || !cfg.apiKey || cfg.apiKey.startsWith('PASTE')) throw new Error('not configured');
+  if (!firebase.apps.length) firebase.initializeApp(cfg);
+  root = firebase.database().ref('sessions/' + KEY + '/records');
+  firebase.database().ref('.info/connected').on('value', (s) => { online = !!s.val(); conn(); });
+} catch (e) { root = null; }
+function conn() {
+  const c = $('#conn');
+  if (!root) { c.className = 'st bad'; c.textContent = '⚠️ Not connected: saved on this computer only. Tell your teacher.'; return; }
+  c.className = online ? 'st ok' : 'st warn'; c.textContent = online ? '● Saved online' : '○ Offline: will save when back online';
+}
+conn();
+
+// ---------- identity ----------
+const NAME_RE = /^[A-Za-z؀-ۿ][A-Za-z؀-ۿ'\-]+(\s+[A-Za-z؀-ۿ][A-Za-z؀-ۿ'\-]+)+$/, SEC_RE = /^\d{2}[A-Z]$/;
+const tidy = (n) => n.trim().replace(/\s+/g, ' ').split(' ').map((w) => w ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
+$('#fs').addEventListener('input', () => { const v = $('#fs').value; $('#fs').value = v.replace(/[^0-9A-Za-z]/g, '').replace(/^(\d{2})([a-z])/, (m, a, b) => a + b.toUpperCase()); });
+function checkId() {
+  const n = tidy($('#fn').value), s = $('#fs').value.trim(); let ok = true;
+  if (!NAME_RE.test(n)) { $('#fnErr').textContent = 'Write your FULL name: at least first and last name, letters only.'; $('#fn').classList.add('badin'); ok = false; } else { $('#fnErr').textContent = ''; $('#fn').classList.remove('badin'); }
+  if (!SEC_RE.test(s)) { $('#fsErr').textContent = 'Section must be two digits followed by ONE capital letter, e.g. 11A.'; $('#fs').classList.add('badin'); ok = false; } else { $('#fsErr').textContent = ''; $('#fs').classList.remove('badin'); }
+  return ok ? { name: n, section: s } : null;
+}
+const makeId = (sec, name) => (sec + '_' + name).toLowerCase().replace(/[.#$\[\]\/\s'\-]+/g, '_');
+function blank(name, section) { return { v: 2, name, section, started: Date.now(), updated: Date.now(), finished: 0, answers: {}, best: {}, marks: Q.map(() => -1), checks: Q.map(() => 0), total: 0, max: 30, pct: 0, done: 0, totalQ: Q.length, names: Q.map((q) => q.title) }; }
+const TYPE = { fill: '✏️ Fill in the blanks', write: '⌨️ Write the SQL', match: '🔗 Matching', mcq: '🔘 Multiple choice' }, maxOf = (q) => q.checks || MAXC;
+$('#goBtn').onclick = async () => {
+  const id = checkId(); if (!id) return;
+  $('#goBtn').disabled = true; $('#loginSt').textContent = 'Opening your project…';
+  ID = makeId(id.section, id.name);
+  let local = null; try { const L = JSON.parse(localStorage.getItem(LS) || 'null'); if (L && L.id === ID) local = L.rec; } catch (e) { }
+  let remote = null;
+  if (root) { try { remote = (await Promise.race([root.child(ID).once('value'), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 8000))])).val(); } catch (e) { } }
+  REC = [remote, local].filter((r) => r && r.v === 2).sort((a, b) => (b.updated || 0) - (a.updated || 0))[0] || blank(id.name, id.section);
+  REC.name = id.name; REC.section = id.section; REC.answers ||= {}; REC.best ||= {};
+  if (!REC.marks || REC.marks.length !== Q.length) REC.marks = Q.map(() => -1); if (!REC.checks || REC.checks.length !== Q.length) REC.checks = Q.map(() => 0);
+  $('#loginOv').style.display = 'none'; $('#who').textContent = REC.name; $('#sec').textContent = REC.section;
+  if (root) root.child(ID + '/finished').on('value', (s) => { const f = s.val() || 0; if (REC && f !== REC.finished) { REC.finished = f; paintAll(); } });
+  save(true); paintAll();
+};
+['#fn', '#fs'].forEach((s) => $(s).addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#goBtn').click(); }));
+
+// ---------- saving ----------
+function totals() { const m = REC.marks.map((x) => Math.max(0, x)); REC.total = m.reduce((a, b) => a + b, 0); REC.done = REC.marks.filter((x, i) => x === Q[i].marks).length; REC.pct = Math.round(100 * REC.total / 30); REC.tasks = REC.marks.map((x, i) => x === Q[i].marks); }
+function save(now) {
+  if (!REC) return; clearTimeout(saveT);
+  const go = () => { REC.updated = Date.now(); totals(); try { localStorage.setItem(LS, JSON.stringify({ id: ID, rec: REC })); } catch (e) { } if (root) root.child(ID).set(REC).catch((e) => { $('#conn').className = 'st bad'; $('#conn').textContent = 'Save error: ' + e.message; }); };
+  now ? go() : (saveT = setTimeout(go, 1500));
+}
+window.addEventListener('beforeunload', () => { if (saveT) save(true); });
+$('#dlBtn').onclick = () => { if (!REC) return; const a = document.createElement('a'); a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({ id: ID, rec: REC }, null, 1)); a.download = `CIT_Final_${REC.section}_${REC.name.replace(/\s+/g, '_')}.json`; a.click(); };
+
+// ---------- drawing ----------
+const locked = () => !!(REC && REC.finished);
+function paintList() {
+  let h = '', step = '';
+  Q.forEach((q, i) => { if (q.step !== step) { step = q.step; h += `<div class="steph">${step}</div>`; }
+    const m = REC.marks[i], cls = m < 0 ? '' : m === q.marks ? 'full' : m > 0 ? 'part' : 'zero';
+    h += `<button class="qi ${cls} ${i === cur ? 'on' : ''}" data-i="${i}"><span class="n">${i + 1}</span><span>${esc(q.title)}</span><span class="m">${m < 0 ? '–' : m}/${q.marks}</span></button>`; });
+  $('#ql').innerHTML = h; $('#ql').querySelectorAll('.qi').forEach((b) => b.onclick = () => { cur = +b.dataset.i; paintQ(); paintList(); });
+  totals(); $('#tot').textContent = REC.total;
+}
+function paintAll() {
+  $('#lockMsg').innerHTML = locked() ? `<div class="locked">📤 Project submitted on ${new Date(REC.finished).toLocaleString('en-GB')}. Your mark: <b>${REC.total} / 30</b>. Your answers are locked (your teacher can reopen them).</div>` : '';
+  $('#submitBtn').disabled = locked(); paintList(); paintQ();
+}
+function paintQ() {
+  const q = Q[cur], code = REC.answers[q.id] ?? q.starter ?? '', left = maxOf(q) - REC.checks[cur], L = locked(), sqlQ = q.type === 'fill' || q.type === 'write';
+  const ans = G.parseAns(REC.answers[q.id]);
+  const body = sqlQ ? `<div class="ed"><div class="gut" id="gut"></div><textarea id="code" spellcheck="false" ${L ? 'disabled' : ''}>${esc(code)}</textarea></div>`
+    : q.type === 'match' ? `<table class="mt">${q.terms.map((t, i) => `<tr><td><code>${esc(t)}</code></td><td><select data-m="${i}" ${L || left <= 0 ? 'disabled' : ''}><option value="">— choose a meaning —</option>${Object.entries(q.meanings).map(([k, v]) => `<option value="${k}" ${(ans || [])[i] === k ? 'selected' : ''}>${k}. ${esc(v)}</option>`).join('')}</select></td></tr>`).join('')}</table><div class="means">${Object.entries(q.meanings).map(([k, v]) => `<div><b>${k}.</b> ${esc(v)}</div>`).join('')}</div>`
+    : Object.entries(q.options).map(([k, v]) => `<div class="opt ${ans === k ? 'sel' : ''} ${REC.checks[cur] && ans === k ? (k === q.answer ? 'right' : 'wrong') : ''}" data-o="${k}"><b>${k}</b><code>${esc(v)}</code></div>`).join('');
+  $('#qpane').innerHTML = `<div class="row" style="justify-content:space-between"><span class="pill">Question ${cur + 1} of ${Q.length} · ${esc(q.step)}</span><b style="font:800 20px 'Baloo 2';color:var(--p)">${REC.marks[cur] < 0 ? 'not checked yet' : 'best mark ' + REC.marks[cur]} / ${q.marks}</b></div>
+    <h2 class="qh" style="margin-top:8px">${cur + 1}. ${esc(q.title)} <span class="type ${q.type}">${TYPE[q.type]}</span></h2><p class="task">${q.task}</p>
+    ${body}
+    <div class="row" style="margin-top:10px">${sqlQ ? `<button class="btn" id="runBtn" ${sqlReady ? '' : 'disabled'}>▶ Run</button>` : ''}<button class="btn g" id="chkBtn" ${L || left <= 0 || !sqlReady ? 'disabled' : ''}>✔ Check answer (${left} left)</button>${sqlQ ? `<button class="btn w" id="rstBtn" ${L ? 'disabled' : ''}>↺ Start again</button><button class="btn w" id="dataBtn">👁 Tables in this question</button>` : ''}
+      <span style="flex:1"></span><button class="btn w" id="prevBtn" ${cur ? '' : 'disabled'}>◀</button><button class="btn w" id="nextBtn" ${cur < Q.length - 1 ? '' : 'disabled'}>Next ▶</button></div>
+    <div class="tip" style="margin-top:6px">${sqlQ ? 'Shortcut: Ctrl + Enter = Run. Replace every ______ before checking. End each statement with a semicolon ;' : 'Think carefully: you can check this question only once.'}</div>
+    <div class="out" id="out">${sqlReady ? '' : '<div class="msg info">Loading the SQL engine…</div>'}</div>`;
+  $('#chkBtn').onclick = checkQ; $('#prevBtn').onclick = () => { cur--; paintAll(); }; $('#nextBtn').onclick = () => { cur++; paintAll(); };
+  if (!sqlQ) {
+    $('#qpane').querySelectorAll('[data-m]').forEach((sel) => sel.onchange = () => { const a = G.parseAns(REC.answers[q.id]) || q.terms.map(() => ''); a[+sel.dataset.m] = sel.value; REC.answers[q.id] = JSON.stringify(a); save(); });
+    $('#qpane').querySelectorAll('[data-o]').forEach((o) => o.onclick = () => { if (L || left <= 0) return; REC.answers[q.id] = JSON.stringify(o.dataset.o); save(); paintQ(); });
+    if (REC.lastFb && REC.lastFb[q.id]) showFeedback(REC.lastFb[q.id]); return;
+  }
+  const ta = $('#code'), gut = $('#gut'), lines = () => { gut.textContent = Array.from({ length: ta.value.split('\n').length }, (_, i) => i + 1).join('\n'); gut.scrollTop = ta.scrollTop; };
+  lines(); ta.addEventListener('scroll', () => gut.scrollTop = ta.scrollTop);
+  ta.addEventListener('input', () => { lines(); REC.answers[q.id] = ta.value; save(); });
+  ta.addEventListener('keydown', (e) => { if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText('  ', s, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); } if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runQ(); } });
+  $('#runBtn').onclick = runQ; $('#chkBtn').onclick = checkQ; $('#dataBtn').onclick = showData;
+  $('#rstBtn').onclick = () => { if (!confirm('Replace your SQL with the starting code?')) return; REC.answers[q.id] = q.starter; save(); paintQ(); };
+  $('#prevBtn').onclick = () => { cur--; paintAll(); }; $('#nextBtn').onclick = () => { cur++; paintAll(); };
+  if (REC.lastFb && REC.lastFb[q.id] && sqlReady) showFeedback(REC.lastFb[q.id]);
+}
+function tableHTML(r, cap) { if (!r) return ''; return `${cap ? `<div class="tip" style="margin-top:10px">${cap}</div>` : ''}<table class="res"><tr>${r.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${r.values.length ? r.values.map((v) => `<tr>${v.map((x) => `<td>${x === null ? '<i style="color:#9aa0c7">NULL</i>' : esc(x)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${r.columns.length}" style="color:#9aa0c7">(no rows)</td></tr>`}</table>`; }
+function structure(db, t) {
+  if (!G.hasTable(db, t)) return '';
+  const c = G.cols(db, t), f = G.fks(db, t);
+  return tableHTML({ columns: ['column', 'type', 'key'], values: c.map((x) => [x.name, x.type || '(none)', x.pk ? 'PRIMARY KEY' : (f.find((k) => k.from === x.name) ? `FK → ${f.find((k) => k.from === x.name).table}` : '')]) }, `Structure of the table <code>${t}</code> you created:`);
+}
+function runQ() {
+  if (!sqlReady) return; const q = Q[cur], code = $('#code').value;
+  if (!code.trim()) { $('#out').innerHTML = '<div class="msg info">Write some SQL first.</div>'; return; }
+  if (G.blanks(code)) { $('#out').innerHTML = '<div class="msg info">There are still blanks ______ in your SQL. Replace them, then run again.</div>'; return; }
+  const r = G.run(q, code); let h = '';
+  if (r.error) h = `<div class="msg bad">❌ SQL error: ${esc(r.error)}${G.hint(r.error) ? '<br>💡 ' + esc(G.hint(r.error)) : ''}</div>`;
+  else {
+    h = `<div class="msg good">✅ Your SQL ran without errors.${r.results.length ? ' Result:' : ''}</div>` + r.results.map((x) => tableHTML(x)).join('');
+    if (['q1', 'q2', 'q3'].includes(q.id)) h += structure(r.db, q.show) || `<div class="msg info">No table called <code>${q.show}</code> was created. Check the table name.</div>`;
+    else if (q.show) { try { h += tableHTML(r.db.exec(`SELECT * FROM ${q.show}`)[0] || { columns: G.cols(r.db, q.show).map((c) => c.name), values: [] }, `The <code>${q.show}</code> table after your SQL:`); } catch (e) { } }
+    h += '<div class="tip" style="margin-top:8px">Happy with it? Press ✔ Check answer to be marked.</div>';
+  }
+  r.db.close(); $('#out').innerHTML = h;
+}
+function showFeedback(fb) {
+  $('#out').innerHTML = `<div class="msg ${fb.score === fb.max ? 'good' : fb.score ? 'info' : 'bad'}">${fb.score === fb.max ? '🎉' : '📝'} Check ${fb.n}: <b>${fb.score} / ${fb.max}</b> — ${esc(fb.msg)}</div>
+    <ul class="crit">${fb.crit.map(([l, m, ok]) => `<li class="${ok ? 'y' : 'n'}">${ok ? '✅' : '❌'} <span>${l}</span><b>${m ? (ok ? m : 0) + ' / ' + m : ''}</b></li>`).join('')}</ul>`;
+}
+function checkQ() {
+  const q = Q[cur], i = cur, sqlQ = q.type === 'fill' || q.type === 'write', code = sqlQ ? $('#code').value : (REC.answers[q.id] || '');
+  if (locked() || REC.checks[i] >= maxOf(q)) return;
+  if (sqlQ && (G.blanks(code) || !code.replace(/--.*$/gm, '').trim())) { $('#out').innerHTML = '<div class="msg info">Fill in every ______ / write your SQL first. A check is not used up.</div>'; return; }
+  if (q.type === 'match' && (G.parseAns(code) || []).filter(Boolean).length < q.terms.length) { if (!confirm('Some terms have no meaning chosen. Check anyway? (one check only)')) return; }
+  if (q.type === 'mcq' && !G.parseAns(code)) { $('#out').innerHTML = '<div class="msg info">Click one option first.</div>'; return; }
+  if (!confirm(maxOf(q) === 1 ? `Question ${i + 1} has only ONE check. Check your answer now?` : `Use check ${REC.checks[i] + 1} of ${maxOf(q)} for question ${i + 1}?`)) return;
+  const g = G.grade(q, code); REC.checks[i]++; REC.answers[q.id] = code;
+  if (g.score > REC.marks[i]) { REC.marks[i] = g.score; REC.best[q.id] = code; }
+  REC.lastFb ||= {}; REC.lastFb[q.id] = { score: g.score, max: q.marks, msg: g.msg, crit: g.crit, n: REC.checks[i] };
+  save(true); paintList(); paintQ();
+}
+function showData() {
+  const q = Q[cur]; if (!sqlReady) return; const db = G.run(q, '').db, t = G.rows(db, "SELECT name FROM sqlite_master WHERE type='table'").map((r) => r[0]);
+  $('#out').innerHTML = t.length ? `<div class="msg">These tables already exist in this question’s practice database:</div>` + t.map((n) => tableHTML(db.exec(`SELECT * FROM ${n}`)[0] || { columns: G.cols(db, n).map((c) => c.name), values: [] }, `<code>${n}</code>`)).join('') : '<div class="msg">The practice database for this question is empty: you create the first table.</div>';
+  db.close();
+}
+$('#submitBtn').onclick = () => {
+  if (!REC || locked()) return; totals(); const un = REC.marks.map((m, i) => m < 0 ? i + 1 : null).filter(Boolean);
+  if (!confirm(`Submit your project now?\n\nYour mark: ${REC.total} / 30${un.length ? `\nNot checked yet: question ${un.join(', ')} (they get 0)` : ''}\n\nAfter submitting you cannot change your answers.`)) return;
+  REC.finished = Date.now(); save(true); paintAll();
+};
+G.ready().then(() => { sqlReady = true; if (REC) paintQ(); }).catch((e) => { const o = $('#out'); if (o) o.innerHTML = '<div class="msg bad">The SQL engine could not load (sql-wasm.wasm missing?). ' + esc(e.message) + '</div>'; });
+</script>
+</body>
+</html>

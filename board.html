@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher records · G11 CIT Final Project · Online Store SQL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+  * { box-sizing: border-box; } body { margin: 0; background: #F2F4FF; color: #1B1F3B; font: 700 16px Nunito, system-ui, sans-serif; }
+  .wrap { max-width: 1700px; margin: 0 auto; padding: 18px 18px 50px; }
+  .pill { display: inline-block; background: #fff; border-radius: 999px; padding: 5px 14px; font: 900 13px Nunito; letter-spacing: .08em; color: #5B5BF0; box-shadow: 0 3px 0 #e1e7f6; }
+  h1 { font: 800 clamp(30px, 3.6vw, 50px)/1.05 'Baloo 2'; margin: 6px 0 4px; } .sub { font: 700 18px/1.4 Nunito; color: #4a5078; margin: 0 0 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 14px; }
+  .kpi { background: #fff; border-radius: 20px; padding: 14px 18px; box-shadow: 0 6px 0 #e1e7f6; }
+  .kpi b { display: block; font: 800 42px/1 'Baloo 2'; color: #5B5BF0; } .kpi small { font: 900 13px Nunito; letter-spacing: .12em; text-transform: uppercase; color: #7a80a6; }
+  .bar2 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .bar2 button, .bar2 a, .bar2 label.b { border: 0; border-radius: 12px; padding: 11px 16px; font: 800 15px Nunito; cursor: pointer; color: #fff; background: #5B5BF0; box-shadow: 0 4px 0 #3b3bc0; text-decoration: none; }
+  .bar2 .g { background: #12B886; box-shadow: 0 4px 0 #0b8a63; } .bar2 .w { background: #fff; color: #1B1F3B; box-shadow: 0 4px 0 #dfe3f2; } .bar2 .r { background: #FF5D73; box-shadow: 0 4px 0 #c43a4e; }
+  .bar2 input, .bar2 select { font: 700 16px Nunito; padding: 10px 12px; border-radius: 12px; border: 3px solid #d5e2fb; }
+  .st { font: 800 15px Nunito; padding: 8px 12px; border-radius: 12px; background: #f4f6ff; color: #4a5078; } .st.ok { background: #dcfbee; color: #0b6a4a; } .st.bad { background: #ffe3e3; color: #a31f1f; }
+  table.t { width: 100%; border-collapse: separate; border-spacing: 0 8px; font: 700 15px Nunito; }
+  .t th { font: 900 12px Nunito; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: #1B1F3B; padding: 10px 8px; text-align: left; cursor: pointer; white-space: nowrap; }
+  .t th:first-child { border-radius: 12px 0 0 12px; } .t th:last-child { border-radius: 0 12px 12px 0; }
+  .t td { background: #fff; padding: 9px 8px; box-shadow: 0 4px 0 #e8ebf7; vertical-align: middle; }
+  .t td:first-child { border-radius: 12px 0 0 12px; } .t td:last-child { border-radius: 0 12px 12px 0; white-space: nowrap; }
+  .pb { width: 110px; height: 14px; border-radius: 99px; background: #eef0fb; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; } .pb i { display: block; height: 100%; background: linear-gradient(90deg, #12B886, #5B5BF0); }
+  .mk { display: inline-grid; place-items: center; min-width: 30px; height: 26px; border-radius: 8px; margin: 1px; font: 800 12px Nunito; background: #eef0fb; color: #9aa0c7; padding: 0 3px; }
+  .mk.full { background: #16a34a; color: #fff; } .mk.part { background: #FFB020; color: #1B1F3B; } .mk.zero { background: #FF5D73; color: #fff; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font: 900 12px Nunito; letter-spacing: .06em; }
+  .live { background: #dcfbee; color: #0b6a4a; } .idle { background: #f1f2f8; color: #7a80a6; } .done { background: #5B5BF0; color: #fff; } .flag { background: #ffe3e3; color: #a31f1f; }
+  .ib { border: 0; background: #eef0fb; border-radius: 8px; padding: 6px 8px; cursor: pointer; font: 800 14px Nunito; }
+  .legend { font: 700 14px/1.7 Nunito; color: #4a5078; background: #fff; border-radius: 16px; padding: 10px 14px; box-shadow: 0 4px 0 #e8ebf7; margin-bottom: 12px; }
+  .empty { text-align: center; font: 800 22px Nunito; color: #7a80a6; padding: 40px; }
+  .ov { position: fixed; inset: 0; background: rgba(27,31,59,.6); display: grid; place-items: center; z-index: 20; padding: 16px; }
+  .box { background: #fff; border-radius: 22px; padding: 22px 24px; width: min(980px, 100%); max-height: 90vh; overflow: auto; }
+  .box input { font: 800 22px Nunito; padding: 10px 14px; border-radius: 14px; border: 3px solid #d5e2fb; width: 200px; }
+  pre.code { background: #151936; color: #e9ecff; border-radius: 12px; padding: 10px 14px; font: 500 14px/1.5 'JetBrains Mono', monospace; white-space: pre-wrap; margin: 6px 0 14px; }
+  @media (max-width: 1000px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="pill">Grade 11 · Term 1 · CIT Final Project · Teacher</span>
+  <h1>📊 Student records · Online Store Database (SQL)</h1>
+  <p class="sub">Every student’s marks, live, for all sections. Records stay saved online: download them as a spreadsheet (CSV) for your mark book.</p>
+  <div class="kpis"><div class="kpi"><b id="kN">0</b><small>Students</small></div><div class="kpi"><b id="kS">0</b><small>Submitted</small></div><div class="kpi"><b id="kA">–</b><small>Average / 30</small></div><div class="kpi"><b id="kF">0</b><small>Full marks</small></div><div class="kpi"><b id="kL">0</b><small>Working now</small></div><div class="kpi"><b id="kH" style="font-size:30px">–</b><small>Hardest question</small></div></div>
+  <div class="bar2">
+    <input id="q" placeholder="🔍 Search name…">
+    <select id="fs"><option value="">All sections</option></select>
+    <select id="sort"><option value="total">Sort: mark</option><option value="name">Sort: name</option><option value="section">Sort: section</option><option value="updated">Sort: last active</option><option value="finished">Sort: submit time</option></select>
+    <button class="g" id="csv">⬇ Marks CSV</button>
+    <button class="w" id="csvA">⬇ Answers CSV</button>
+    <button class="w" id="json">💾 Backup (JSON)</button>
+    <label class="b w">📂 Import student file<input type="file" id="imp" accept=".json" multiple hidden></label>
+    <button class="w" id="remark">🔁 Re-mark all</button>
+    <a class="w" href="index.html" target="_blank" rel="noopener">Open the student page ↗</a>
+    <span style="flex:1"></span>
+    <button class="r" id="clear">🗑 Clear all records</button>
+    <span class="st" id="st">Connecting…</span>
+  </div>
+  <div class="legend" id="legend"></div>
+  <table class="t"><thead><tr><th data-k="name"># Name</th><th data-k="section">Section</th><th data-k="total">Mark</th><th>Questions (best mark)</th><th>Checks</th><th data-k="started">Started</th><th data-k="updated">Last active</th><th data-k="finished">Submitted</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+  <div class="empty" id="empty">No records yet. Students open <b>index.html</b>, type their full name and section, and appear here live.</div>
+</div>
+<div class="ov" id="pinOv"><div class="box" style="width:min(460px,100%)"><h1 style="font-size:32px">🔒 Teachers only</h1><p class="sub">Enter the teacher PIN.</p><input id="pin" type="password" inputmode="numeric"> <button class="ib" id="pinGo" style="font-size:18px;padding:12px 16px">Open ▶</button><p id="pinErr" style="color:#a31f1f"></p></div></div>
+<div class="ov" id="viewOv" style="display:none"><div class="box" id="viewBox"></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="sql-wasm.js" onerror="this.remove()"></script>
+<script src="grader.js"></script>
+<script>
+  const G = Grader, Q = G.Q, $ = (s) => document.querySelector(s), esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const KEY = window.SESSION_KEY || 'g11t1-cit-final-store', BK = KEY + '-board-cache', MAXC = window.MAX_CHECKS || 3;
+  let R = {}, ref = null, flags = {};
+  // ---------- PIN ----------
+  const pinOk = () => { $('#pinOv').style.display = 'none'; try { sessionStorage.setItem(KEY + '-pin', '1'); } catch (e) { } start(); };
+  if (sessionStorage.getItem(KEY + '-pin') === '1') pinOk();
+  $('#pinGo').onclick = () => { if ($('#pin').value === String(window.TEACHER_PIN || '')) pinOk(); else $('#pinErr').textContent = 'Wrong PIN.'; };
+  $('#pin').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#pinGo').click(); });
+
+  const fmt = (t) => t ? new Date(t).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
+  const dur = (a, b) => { if (!a || !b) return ''; const m = Math.round((b - a) / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+  const mk = (r, i) => (r.marks || [])[i] ?? -1, tot = (r) => (r.marks || []).reduce((s, x) => s + Math.max(0, x || 0), 0);
+  const show = (q, v) => { if (v === undefined || v === null || v === '') return ''; if (q.type === 'match') { const a = G.parseAns(v) || []; return q.terms.map((t, i) => `${t} → ${a[i] ? a[i] + '. ' + q.meanings[a[i]] : '(no answer)'}${a[i] === q.keyList[i] ? '  ✓' : '  ✗'}`).join('\n'); } if (q.type === 'mcq') { const a = G.parseAns(v); return a ? `${a}. ${q.options[a]}${a === q.answer ? '  ✓' : '  ✗ (correct: ' + q.answer + ')'}` : ''; } return v; };
+  const stepMarks = (r) => G.STEPS.map(([s]) => Q.reduce((a, q, i) => a + (q.step === s ? Math.max(0, mk(r, i)) : 0), 0));
+  try { R = JSON.parse(localStorage.getItem(BK) || '{}'); } catch (e) { R = {}; }
+  $('#legend').innerHTML = '<b>Questions:</b> ' + Q.map((q, i) => `<b>Q${i + 1}</b> ${esc(q.title)} (${q.marks})`).join(' · ') + ` &nbsp;·&nbsp; <span class="mk full">✓</span> full <span class="mk part">½</span> part <span class="mk zero">0</span> zero <span class="mk">–</span> not checked &nbsp;·&nbsp; Students get ${MAXC} checks on SQL questions (best counts) and 1 check on matching / multiple choice.`;
+
+  function paint() {
+    const all = Object.entries(R).map(([id, r]) => ({ id, ...r, total: tot(r) }));
+    const secs = [...new Set(all.map((r) => r.section).filter(Boolean))].sort(), fs = $('#fs'), cur = fs.value;
+    fs.innerHTML = '<option value="">All sections</option>' + secs.map((s) => `<option ${s === cur ? 'selected' : ''}>${esc(s)}</option>`).join('');
+    const q = $('#q').value.trim().toLowerCase(), sk = $('#sort').value, now = Date.now();
+    let rows = all.filter((r) => (!q || (r.name || '').toLowerCase().includes(q)) && (!fs.value || r.section === fs.value));
+    rows.sort((a, b) => sk === 'name' ? (a.name || '').localeCompare(b.name || '') : sk === 'section' ? ((a.section || '').localeCompare(b.section || '') || (a.name || '').localeCompare(b.name || '')) : sk === 'finished' ? ((a.finished || 9e15) - (b.finished || 9e15)) : ((b[sk] || 0) - (a[sk] || 0)));
+    $('#tb').innerHTML = rows.map((r, i) => { const active = now - (r.updated || 0) < 3 * 60000;
+      const st = r.finished ? '<span class="tag done">SUBMITTED</span>' : active ? '<span class="tag live">WORKING</span>' : '<span class="tag idle">NOT SUBMITTED</span>';
+      const chips = Q.map((qq, k) => { const m = mk(r, k); return `<span class="mk ${m < 0 ? '' : m === qq.marks ? 'full' : m > 0 ? 'part' : 'zero'}" title="Q${k + 1} ${esc(qq.title)}: ${m < 0 ? 'not checked' : m + '/' + qq.marks}">${m < 0 ? '–' : m}</span>`; }).join('');
+      const checks = (r.checks || []).reduce((a, b) => a + (b || 0), 0);
+      return `<tr><td><b>${i + 1}.</b> ${esc(r.name)}</td><td><b>${esc(r.section || '–')}</b></td><td><span class="pb"><i style="width:${Math.round(100 * r.total / 30)}%"></i></span><b style="font-size:18px">${r.total}</b>/30</td><td>${chips}</td><td>${checks}</td><td>${fmt(r.started)}</td><td>${fmt(r.updated)}</td><td>${r.finished ? fmt(r.finished) + `<br><small>${dur(r.started, r.finished)}</small>` : '–'}</td><td>${st}${flags[r.id] ? ' <span class="tag flag" title="Re-marking the saved answers gave a different mark">CHECK</span>' : ''}</td>
+        <td><button class="ib" data-v="${esc(r.id)}" title="See answers">👁</button> ${r.finished ? `<button class="ib" data-o="${esc(r.id)}" title="Reopen so the student can continue">↺</button>` : ''} <button class="ib" data-d="${esc(r.id)}" title="Delete this record">🗑</button></td></tr>`; }).join('');
+    $('#empty').style.display = rows.length ? 'none' : 'block';
+    $('#tb').querySelectorAll('[data-v]').forEach((b) => b.onclick = () => view(b.dataset.v));
+    $('#tb').querySelectorAll('[data-o]').forEach((b) => b.onclick = () => { if (confirm(`Reopen the project for ${R[b.dataset.o].name}? They can change answers and submit again.`)) write(b.dataset.o + '/finished', 0); });
+    $('#tb').querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { if (confirm(`Delete the record of ${R[b.dataset.d].name} (${R[b.dataset.d].section})? This cannot be undone.`)) { if (ref) ref.child(b.dataset.d).remove(); delete R[b.dataset.d]; cache(); paint(); } });
+    const N = all.length, S = all.filter((r) => r.finished).length;
+    $('#kN').textContent = N; $('#kS').textContent = S; $('#kA').textContent = N ? (all.reduce((s, r) => s + r.total, 0) / N).toFixed(1) : '–';
+    $('#kF').textContent = all.filter((r) => r.total === 30).length; $('#kL').textContent = all.filter((r) => !r.finished && now - (r.updated || 0) < 3 * 60000).length;
+    if (N) { const lost = Q.map((qq, k) => all.reduce((s, r) => s + qq.marks - Math.max(0, mk(r, k)), 0) / qq.marks); const h = lost.indexOf(Math.max(...lost)); $('#kH').textContent = `Q${h + 1}`; $('#kH').title = Q[h].title; } else $('#kH').textContent = '–';
+  }
+  function view(id) {
+    const r = R[id]; if (!r) return;
+    $('#viewBox').innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h1 style="font-size:30px;margin:0">${esc(r.name)} · ${esc(r.section)} · ${tot(r)}/30</h1><button class="ib" id="closeV" style="font-size:18px">✕ Close</button></div>
+      <p class="sub">Started ${fmt(r.started)} · last active ${fmt(r.updated)} · ${r.finished ? 'submitted ' + fmt(r.finished) : 'not submitted'}</p>` +
+      Q.map((q, i) => { const best = (r.best || {})[q.id], ans = (r.answers || {})[q.id]; return `<h3 style="margin:10px 0 0">Q${i + 1}. ${esc(q.title)} — <span style="color:#5B5BF0">${mk(r, i) < 0 ? 'not checked' : mk(r, i) + ' / ' + q.marks}</span> <small style="color:#7a80a6">(${(r.checks || [])[i] || 0} checks)</small></h3>
+        ${best ? `<div class="sub" style="margin:4px 0 0;font-size:14px">Answer that earned the best mark:</div><pre class="code">${esc(show(q, best))}</pre>` : ''}
+        ${ans !== undefined && ans !== best ? `<div class="sub" style="margin:4px 0 0;font-size:14px">Latest answer (not checked):</div><pre class="code">${esc(show(q, ans))}</pre>` : ''}${!best && ans === undefined ? '<p class="sub">No answer.</p>' : ''}`; }).join('');
+    $('#viewOv').style.display = 'grid'; $('#closeV').onclick = () => $('#viewOv').style.display = 'none';
+  }
+  $('#viewOv').onclick = (e) => { if (e.target.id === 'viewOv') $('#viewOv').style.display = 'none'; };
+  ['#q', '#fs', '#sort'].forEach((s) => $(s).addEventListener('input', paint));
+  document.querySelectorAll('th[data-k]').forEach((th) => th.onclick = () => { $('#sort').value = th.dataset.k; paint(); });
+  const cache = () => { try { localStorage.setItem(BK, JSON.stringify(R)); } catch (e) { } };
+  function write(path, val) { if (ref) ref.child(path).set(val); else { const [id, k] = path.split('/'); R[id][k] = val; cache(); paint(); } }
+  const dl = (name, mime, text) => { const a = document.createElement('a'); a.href = `data:${mime};charset=utf-8,` + encodeURIComponent(text); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+  const sorted = () => Object.values(R).sort((a, b) => (a.section || '').localeCompare(b.section || '') || (a.name || '').localeCompare(b.name || ''));
+  const qv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`, day = () => new Date().toISOString().slice(0, 10);
+  $('#csv').onclick = () => {
+    const head = ['Name', 'Section', ...Q.map((q, i) => `Q${i + 1} ${q.title} (/${q.marks})`), ...G.STEPS.map(([s, m]) => `${s} (/${m})`), 'Total (/30)', 'Percentage', 'Checks used', 'Started', 'Last active', 'Submitted', 'Time taken', 'Status'];
+    const lines = [head.map(qv).join(',')].concat(sorted().map((r) => [r.name, r.section, ...Q.map((q, i) => mk(r, i) < 0 ? 0 : mk(r, i)), ...stepMarks(r), tot(r), Math.round(100 * tot(r) / 30) + '%', (r.checks || []).reduce((a, b) => a + (b || 0), 0), fmt(r.started), fmt(r.updated), r.finished ? fmt(r.finished) : '', dur(r.started, r.finished), r.finished ? 'submitted' : 'not submitted'].map(qv).join(',')));
+    dl('G11_CIT_Final_Project_OnlineStore_Marks_' + day() + '.csv', 'text/csv', '﻿' + lines.join('\n'));
+  };
+  $('#csvA').onclick = () => {
+    const head = ['Name', 'Section', ...Q.flatMap((q, i) => [`Q${i + 1} mark`, `Q${i + 1} answer (best)`])];
+    const lines = [head.map(qv).join(',')].concat(sorted().map((r) => [r.name, r.section, ...Q.flatMap((q, i) => [mk(r, i) < 0 ? 0 : mk(r, i), show(q, (r.best || {})[q.id] || (r.answers || {})[q.id] || '')])].map(qv).join(',')));
+    dl('G11_CIT_Final_Project_OnlineStore_Answers_' + day() + '.csv', 'text/csv', '﻿' + lines.join('\n'));
+  };
+  $('#json').onclick = () => dl('G11_CIT_Final_Project_OnlineStore_backup_' + day() + '.json', 'application/json', JSON.stringify(R, null, 1));
+  $('#imp').onchange = async (e) => {
+    let n = 0; for (const f of e.target.files) { try { const d = JSON.parse(await f.text()); const list = d.id && d.rec ? { [d.id]: d.rec } : d; for (const [id, rec] of Object.entries(list)) { if (!rec || !rec.name) continue; const old = R[id]; if (!old || (rec.updated || 0) > (old.updated || 0)) { if (ref) await ref.child(id).set(rec); else R[id] = rec; n++; } } } catch (err) { alert(f.name + ': not a valid file.'); } }
+    e.target.value = ''; cache(); paint(); alert(`${n} record(s) imported.`);
+  };
+  $('#remark').onclick = async () => {
+    $('#st').textContent = 'Re-marking…'; await G.ready(); flags = {}; let diff = 0;
+    for (const [id, r] of Object.entries(R)) { const again = Q.map((q, i) => { const code = (r.best || {})[q.id]; return code ? G.grade(q, code).score : (mk(r, i) < 0 ? -1 : 0); }); if (again.some((m, i) => m !== mk(r, i))) { flags[id] = again; diff++; } }
+    paint(); $('#st').className = diff ? 'st bad' : 'st ok';
+    $('#st').textContent = diff ? `⚠️ ${diff} record(s) marked CHECK: the saved best answer does not give the saved mark (look at their answers).` : '✅ Re-marked: every saved mark matches the saved answers.';
+  };
+  $('#clear').onclick = () => { if (!confirm('Delete ALL records of this project for ALL sections? Download the CSV and the JSON backup first.')) return; if (prompt('Type DELETE to confirm') !== 'DELETE') return; if (ref) ref.remove(); R = {}; cache(); paint(); };
+  function start() {
+    try {
+      const cfg = window.FIREBASE_CONFIG;
+      if (!window.firebase || !cfg || !cfg.apiKey || cfg.apiKey.startsWith('PASTE')) throw new Error('Firebase is not set up: paste your settings into config.js.');
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      ref = firebase.database().ref('sessions/' + KEY + '/records');
+      ref.on('value', (s) => { R = s.val() || {}; cache(); $('#st').className = 'st ok'; $('#st').textContent = '● Live · saved online'; paint(); }, (e) => { $('#st').className = 'st bad'; $('#st').textContent = 'Database error: ' + e.message; });
+    } catch (e) { $('#st').className = 'st bad'; $('#st').textContent = e.message + ' Showing the last saved copy.'; }
+    paint(); setInterval(paint, 20000);
+    G.ready().catch(() => {});
+  }
+</script>
+</body>
+</html>
